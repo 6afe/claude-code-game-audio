@@ -1,0 +1,1 @@
+✓ game-audio plugin valid: manifests OK, 11 skills, 4 commands, 2 agents, frontmatter complete.

@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "description": "Claude Code plugin for game audio and OST composition by 6afe.",
+    "version": "2.2.0"
+  },
+  "name": "claude-code-game-audio",
+  "owner": {
+    "name": "Mohammed Alshehri",
+    "url": "https://github.com/6afe"
+  },
+  "plugins": [
+    {
+      "author": {
+        "name": "Mohammed Alshehri",
+        "url": "https://github.com/6afe"
+      },
+      "category": "game-development",
+      "description": "Procedural cue synthesis, moving vocal resonances, quantized stem transitions and tests on decoded PCM.",
+      "homepage": "https://github.com/6afe/claude-code-game-audio",
+      "keywords": [
+        "game-audio",
+        "sfx",
+        "ost",
+        "midi",
+        "roblox",
+        "web-audio",
+        "dsp",
+        "synthesis"
+      ],
+      "license": "MIT",
+      "name": "game-audio",
+      "repository": "https://github.com/6afe/claude-code-game-audio",
+      "source": "./",
+      "version": "2.2.0"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+Validating marketplace manifest: PROJECT\work\src\claude-code-game-audio\.claude-plugin\marketplace.json
+
+Provides:
+
+  > skills: game-audio:adaptive-music-system
+  > skills: game-audio:audio-mixing-mastering
+  > skills: game-audio:creature-vocalizations
+  > skills: game-audio:dsp-from-scratch
+  > skills: game-audio:first-principles-generation
+  > skills: game-audio:game-music-composition
+  > skills: game-audio:game-sfx-synthesis
+  > skills: game-audio:leitmotif-biome-themes
+  > skills: game-audio:phoenix-soundlab
+  > skills: game-audio:roblox-audio
+  > skills: game-audio:sfx-identity
+  > commands: game-audio:adaptive
+  > commands: game-audio:audio-audit
+  > commands: game-audio:ost
+  > commands: game-audio:sfx
+  > agents: game-audio:composer
+  > agents: game-audio:sound-designer
+
+Plugin directory checks for PROJECT\work\src\claude-code-game-audio. The plugin directory is the catalog that plugins are submitted to; this is a subset of what it runs.
+
+ΓÇ╝ Found 1 plugin directory warning:
+
+  > .claude-plugin/plugin.json icon: No icon (ICON_MISSING). No icon found in the plugin. The validator looked for `icon` in plugin.json and for a file at .claude-plugin/icon.png or .svg, assets/icon.png or .svg, or a similar path.
+    Fix: Add a square PNG to the plugin folder at .claude-plugin/icon.png, or set `icon` in plugin.json to the path of a square PNG or JPEG in the plugin: 512 to 2048 px on each side, under 2 MB. SVG and WebP are not accepted. That file may become the listing icon only once: the first time the plugin is saved or submitted in the developer portal. Adding or changing it later does not change the icon.
+
+About these checks:
+
+  > This folder also holds a marketplace manifest. The plugin directory treats such a folder as a plugin, so these checks cover only the plugin in this folder. To check another plugin that the marketplace lists, run validate on that plugin's folder.
+
+These plugin directory checks do not change the result below.
+
+The directory also runs a safety scan and a policy review that this command does not.
+
+i Advice (does not change the verdict):
+
+  > PROJECT\work\src\claude-code-game-audio\README.md: This README has no line that installs "game-audio" from a marketplace. Add the install line, which works in one step on Claude Code 2.1.275 or later. In it, replace <owner>/<repo> with the repository that holds the marketplace.
+      /plugin install game-audio --marketplace <owner>/<repo>
+
+ΓêÜ Validation passed

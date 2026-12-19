@@ -1,0 +1,30 @@
+{
+  "author": {
+    "name": "Mohammed Alshehri",
+    "url": "https://github.com/6afe"
+  },
+  "description": "Procedural cue synthesis, moving vocal resonances, quantized stem transitions and tests on decoded PCM.",
+  "homepage": "https://github.com/6afe/claude-code-game-audio",
+  "keywords": [
+    "game-audio",
+    "sfx",
+    "sound-design",
+    "ost",
+    "music-composition",
+    "midi",
+    "roblox",
+    "web-audio",
+    "chiptune",
+    "adaptive-music",
+    "dsp",
+    "synthesis",
+    "procedural-generation",
+    "leitmotif",
+    "biome-themes",
+    "creature-vocals"
+  ],
+  "license": "MIT",
+  "name": "game-audio",
+  "repository": "https://github.com/6afe/claude-code-game-audio",
+  "version": "2.2.0"
+}

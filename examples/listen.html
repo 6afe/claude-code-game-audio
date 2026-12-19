@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>game-audio showcase v2.0.0</title>
+<style>body{font-family:system-ui;background:#14161c;color:#eee;
+max-width:780px;margin:2rem auto;padding:0 1rem}
+.row{display:flex;justify-content:space-between;align-items:center;
+gap:1rem;padding:.55rem 0;border-bottom:1px solid #2a2e3a}
+audio{height:36px}
+body.blind .lbl{visibility:hidden}
+button{background:#2a2e3a;color:#eee;border:1px solid #454c5e;
+border-radius:8px;padding:.5rem 1rem;cursor:pointer;font-size:1rem} h1{font-size:1.3rem} h2{font-size:1.05rem;
+margin-top:1.8rem;color:#c8d2e0} p{color:#9aa3b2}</style>
+</head><body>
+<h1>🎧 أصوات game-audio v2.0.0 — identity-first synthesis</h1>
+<p>70 صوت (منها 8 تعاويذ VFX + 8 أصوات هوية جديدة: خطاف/صدّ مثالي/كسر صندوق/غوص/قوس كهربائي/هدير أرض/تحذير زعيم/إحياء) + 12 صوت مخلوق + 6 ثيمات مناطق بلحن واحد + موسيقى adaptive بطبقات. كل صوت مبني من بصمته الصوتية
+(زئير = تردد منخفض + فورمانت + خشونة 24Hz + نفَس؛ نار = داكنة خشنة،
+جليد = بلّوري حاد). اسمع واحكم: هل تعرف الصوت بدون ما تقرأ اسمه؟
+الأجواء والموسيقى loops — خلّها تعيد واسمع نقطة الوصل.</p>
+<p><button id="blindBtn" onclick="toggleBlind()">🙈 وضع أعمى: اخفِ الأسماء واخلط الترتيب</button></p>
+
+<div id="quiz" style="border:1px solid #454c5e;border-radius:10px;padding:1rem;margin:1rem 0">
+<h2 style="margin-top:0">🎲 اختبار أعمى بالنقاط — Blind quiz</h2>
+<p>اسمع الصوت واختر اسمه من 4 خيارات (البدائل من نفس الفئة غالباً — الأقرب والأصعب). النتيجة تتراكم؛ أي صوت تخطئ فيه مرتين يحتاج إعادة تصميم بصمته، لا رفع صوته.</p>
+<p><button onclick="startQuiz()">▶️ صوت عشوائي</button>
+<button id="quizHardBtn" onclick="toggleQuizHard()">🔥 وضع صعب: بدائل من نفس الفئة فقط</button>
+<span id="quizScore">النقاط: 0/0</span></p>
+<p><audio id="quizAudio" controls preload="none"></audio></p>
+<div id="quizOpts"></div>
+<p id="quizVerdict"></p>
+</div>
+<script>
+const QUIZ=[{"name": "dragon_roar", "label": "🐉 Dragon Roar — زئير تنين", "cat": "🐉 مخلوقات وقتال — Creatures & Combat", "src": "output/dragon_roar.wav"}, {"name": "monster_growl", "label": "👹 Monster Growl — همهمة وحش", "cat": "🐉 مخلوقات وقتال — Creatures & Combat", "src": "output/monster_growl.wav"}, {"name": "explosion", "label": "💥 Explosion — انفجار", "cat": "🐉 مخلوقات وقتال — Creatures & Combat", "src": "output/explosion.wav"}, {"name": "sword_swing", "label": "🗡️ Sword Swing — ضربة سيف", "cat": "🐉 مخلوقات وقتال — Creatures & Combat", "src": "output/sword_swing.wav"}, {"name": "shield_block", "label": "🛡️ Shield Block — صدّ درع", "cat": "🐉 مخلوقات وقتال — Creatures & Combat", "src": "output/shield_block.wav"}, {"name": "arrow_shoot", "label": "🏹 Arrow Shoot — إطلاق سهم", "cat": "🐉 مخلوقات وقتال — Creatures & Combat", "src": "output/arrow_shoot.wav"}, {"name": "gunshot", "label": "💥 Gunshot — طلقة", "cat": "🐉 مخلوقات وقتال — Creatures & Combat", "src": "output/gunshot.wav"}, {"name": "critical_hit", "label": "💢 Critical Hit — ضربة حرجة", "cat": "🐉 مخلوقات وقتال — Creatures & Combat", "src": "output/critical_hit.wav"}, {"name": "dash_whoosh", "label": "💨 Dash — اندفاع", "cat": "🐉 مخلوقات وقتال — Creatures & Combat", "src": "output/dash_whoosh.wav"}, {"name": "hit", "label": "👊 Hit — ضربة", "cat": "🐉 مخلوقات وقتال — Creatures & Combat", "src": "output/hit.wav"}, {"name": "player_hurt", "label": "🤕 Player Hurt — إصابة اللاعب", "cat": "🐉 مخلوقات وقتال — Creatures & Combat", "src": "output/player_hurt.wav"}, {"name": "enemy_death", "label": "💀 Enemy Death — موت عدو", "cat": "🐉 مخلوقات وقتال — Creatures & Combat", "src": "output/enemy_death.wav"}, {"name": "player_death", "label": "☠️ Player Death — موت اللاعب", "cat": "🐉 مخلوقات وقتال — Creatures & Combat", "src": "output/player_death.wav"}, {"name": "low_health_warning", "label": "❤️‍🩹 Low Health — صحة حرجة (نبض قلب)", "cat": "🐉 مخلوقات وقتال — Creatures & Combat", "src": "output/low_health_warning.wav"}, {"name": "laser", "label": "🔫 Laser — ليزر", "cat": "🐉 مخلوقات وقتال — Creatures & Combat", "src": "output/laser.wav"}, {"name": "parry_clang", "label": "⚔️ Parry — صدّ مثالي (أحدّ من الدرع)", "cat": "🐉 مخلوقات وقتال — Creatures & Combat", "src": "output/parry_clang.wav"}, {"name": "electric_zap", "label": "⚡ Electric Zap — قوس كهربائي", "cat": "🐉 مخلوقات وقتال — Creatures & Combat", "src": "output/electric_zap.wav"}, {"name": "boss_warning", "label": "📯 Boss Warning — تحذير زعيم (بوقان)", "cat": "🐉 مخلوقات وقتال — Creatures & Combat", "src": "output/boss_warning.wav"}, {"name": "fire_cast", "label": "🔥 Fire Cast — تعويذة نار", "cat": "✨ سحر وعناصر — Magic & Elements", "src": "output/fire_cast.wav"}, {"name": "ice_cast", "label": "❄️ Ice Cast — تعويذة جليد", "cat": "✨ سحر وعناصر — Magic & Elements", "src": "output/ice_cast.wav"}, {"name": "lightning_strike", "label": "⚡ Lightning — صاعقة ورعد", "cat": "✨ سحر وعناصر — Magic & Elements", "src": "output/lightning_strike.wav"}, {"name": "poison_bubble", "label": "☠️ Poison Bubble — فقاعات سم", "cat": "✨ سحر وعناصر — Magic & Elements", "src": "output/poison_bubble.wav"}, {"name": "magic_shield", "label": "🔮 Magic Shield — درع سحري", "cat": "✨ سحر وعناصر — Magic & Elements", "src": "output/magic_shield.wav"}, {"name": "dark_curse", "label": "🌑 Dark Curse — لعنة مظلمة", "cat": "✨ سحر وعناصر — Magic & Elements", "src": "output/dark_curse.wav"}, {"name": "magic_sparkle", "label": "✨ Magic Sparkle — بريق سحري", "cat": "✨ سحر وعناصر — Magic & Elements", "src": "output/magic_sparkle.wav"}, {"name": "heal", "label": "💚 Heal — علاج", "cat": "✨ سحر وعناصر — Magic & Elements", "src": "output/heal.wav"}, {"name": "teleport", "label": "🌀 Teleport — انتقال", "cat": "✨ سحر وعناصر — Magic & Elements", "src": "output/teleport.wav"}, {"name": "sakura_cast", "label": "🌸 Sakura Cast — تعويذة ساكورا (بتلات + كوتو)", "cat": "🌸 تعاويذ متزامنة مع VFX — VFX-Synced Spells", "src": "output/sakura_cast.wav"}, {"name": "sakura_burst", "label": "🌸💥 Sakura Burst — انفجار بتلات", "cat": "🌸 تعاويذ متزامنة مع VFX — VFX-Synced Spells", "src": "output/sakura_burst.wav"}, {"name": "time_stop", "label": "⏸️ Time Stop — إيقاف الزمن (تكات تتباطأ + تجميد)", "cat": "🌸 تعاويذ متزامنة مع VFX — VFX-Synced Spells", "src": "output/time_stop.wav"}, {"name": "time_resume", "label": "▶️ Time Resume — استئناف الزمن", "cat": "🌸 تعاويذ متزامنة مع VFX — VFX-Synced Spells", "src": "output/time_resume.wav"}, {"name": "time_rewind", "label": "⏪ Time Rewind — إرجاع الزمن (معكوس)", "cat": "🌸 تعاويذ متزامنة مع VFX — VFX-Synced Spells", "src": "output/time_rewind.wav"}, {"name": "spell_charge", "label": "🔋 Spell Charge — شحن تعويذة (0.8s بالضبط)", "cat": "🌸 تعاويذ متزامنة مع VFX — VFX-Synced Spells", "src": "output/spell_charge.wav"}, {"name": "spell_release", "label": "💥 Spell Release — إطلاق التعويذة", "cat": "🌸 تعاويذ متزامنة مع VFX — VFX-Synced Spells", "src": "output/spell_release.wav"}, {"name": "time_slow_loop", "label": "🐌 Time Slow Loop — إبطاء زمن (loop)", "cat": "🌸 تعاويذ متزامنة مع VFX — VFX-Synced Spells", "src": "output/time_slow_loop.wav"}, {"name": "click", "label": "🖱️ UI Click — نقرة", "cat": "🖱️ واجهة وتقدم — UI & Progression", "src": "output/click.wav"}, {"name": "ui_hover", "label": "👆 UI Hover — تمرير", "cat": "🖱️ واجهة وتقدم — UI & Progression", "src": "output/ui_hover.wav"}, {"name": "ui_back", "label": "↩️ UI Back — رجوع", "cat": "🖱️ واجهة وتقدم — UI & Progression", "src": "output/ui_back.wav"}, {"name": "ui_open", "label": "📂 UI Open — فتح قائمة", "cat": "🖱️ واجهة وتقدم — UI & Progression", "src": "output/ui_open.wav"}, {"name": "ui_close", "label": "📁 UI Close — إغلاق قائمة", "cat": "🖱️ واجهة وتقدم — UI & Progression", "src": "output/ui_close.wav"}, {"name": "notification", "label": "🔔 Notification — تنبيه", "cat": "🖱️ واجهة وتقدم — UI & Progression", "src": "output/notification.wav"}, {"name": "coin", "label": "🪙 Coin — عملة", "cat": "🖱️ واجهة وتقدم — UI & Progression", "src": "output/coin.wav"}, {"name": "jump", "label": "🦘 Jump — قفز", "cat": "🖱️ واجهة وتقدم — UI & Progression", "src": "output/jump.wav"}, {"name": "powerup", "label": "⬆️ Powerup — قوة", "cat": "🖱️ واجهة وتقدم — UI & Progression", "src": "output/powerup.wav"}, {"name": "level_up", "label": "🎉 Level Up — ترقية مستوى", "cat": "🖱️ واجهة وتقدم — UI & Progression", "src": "output/level_up.wav"}, {"name": "success", "label": "✅ Success — نجاح", "cat": "🖱️ واجهة وتقدم — UI & Progression", "src": "output/success.wav"}, {"name": "error", "label": "🚫 Error — خطأ", "cat": "🖱️ واجهة وتقدم — UI & Progression", "src": "output/error.wav"}, {"name": "land_thud", "label": "🦶 Land — هبوط على الأرض", "cat": "🚪 تفاعل وحالة — Interaction & State", "src": "output/land_thud.wav"}, {"name": "pickup_item", "label": "🎒 Pickup — التقاط غرض", "cat": "🚪 تفاعل وحالة — Interaction & State", "src": "output/pickup_item.wav"}, {"name": "chest_open", "label": "🧰 Chest Open — فتح صندوق", "cat": "🚪 تفاعل وحالة — Interaction & State", "src": "output/chest_open.wav"}, {"name": "door_open", "label": "🚪 Door Open — فتح باب", "cat": "🚪 تفاعل وحالة — Interaction & State", "src": "output/door_open.wav"}, {"name": "checkpoint", "label": "💾 Checkpoint — نقطة حفظ", "cat": "🚪 تفاعل وحالة — Interaction & State", "src": "output/checkpoint.wav"}, {"name": "victory_fanfare", "label": "🏆 Victory Fanfare — نصر", "cat": "🚪 تفاعل وحالة — Interaction & State", "src": "output/victory_fanfare.wav"}, {"name": "grapple_hook", "label": "🪝 Grapple Hook — خطاف (zip + latch أخير)", "cat": "🚪 تفاعل وحالة — Interaction & State", "src": "output/grapple_hook.wav"}, {"name": "crate_break", "label": "📦 Crate Break — كسر صندوق خشب", "cat": "🚪 تفاعل وحالة — Interaction & State", "src": "output/crate_break.wav"}, {"name": "dive_splash", "label": "🏊 Dive Splash — غوص في الماء", "cat": "🚪 تفاعل وحالة — Interaction & State", "src": "output/dive_splash.wav"}, {"name": "earth_rumble", "label": "🌋 Earth Rumble — هدير أرض (تحذير)", "cat": "🚪 تفاعل وحالة — Interaction & State", "src": "output/earth_rumble.wav"}, {"name": "revive", "label": "🕊️ Revive — إحياء (كورال صاعد)", "cat": "🚪 تفاعل وحالة — Interaction & State", "src": "output/revive.wav"}, {"name": "footstep_grass", "label": "🌿 Footstep Grass — خطوة عشب", "cat": "👣 خطوات — Footsteps", "src": "output/footstep_grass.wav"}, {"name": "footstep_sand", "label": "🏖️ Footstep Sand — خطوة رمل", "cat": "👣 خطوات — Footsteps", "src": "output/footstep_sand.wav"}, {"name": "footstep_wood", "label": "🪵 Footstep Wood — خطوة خشب", "cat": "👣 خطوات — Footsteps", "src": "output/footstep_wood.wav"}, {"name": "footstep_snow", "label": "⛄ Footstep Snow — خطوة ثلج", "cat": "👣 خطوات — Footsteps", "src": "output/footstep_snow.wav"}, {"name": "footstep_water", "label": "💧 Footstep Water — خطوة ماء", "cat": "👣 خطوات — Footsteps", "src": "output/footstep_water.wav"}, {"name": "footstep_stone", "label": "🪨 Footstep Stone — خطوة حجر", "cat": "👣 خطوات — Footsteps", "src": "output/footstep_stone.wav"}, {"name": "ambient_wind", "label": "🌬️ Ambient Wind — رياح (loop)", "cat": "🌍 أجواء (loops) — Ambiences", "src": "output/ambient_wind.wav"}, {"name": "ambient_rain", "label": "🌧️ Ambient Rain — مطر (loop)", "cat": "🌍 أجواء (loops) — Ambiences", "src": "output/ambient_rain.wav"}, {"name": "ambient_ocean", "label": "🌊 Ambient Ocean — بحر (loop)", "cat": "🌍 أجواء (loops) — Ambiences", "src": "output/ambient_ocean.wav"}, {"name": "ambient_campfire", "label": "🏕️ Ambient Campfire — نار مخيم (loop)", "cat": "🌍 أجواء (loops) — Ambiences", "src": "output/ambient_campfire.wav"}, {"name": "ambient_cave", "label": "🕳️ Ambient Cave — كهف وقطرات (loop)", "cat": "🌍 أجواء (loops) — Ambiences", "src": "output/ambient_cave.wav"}, {"name": "ambient_night", "label": "🦗 Ambient Night — ليل وصراصير (loop)", "cat": "🌍 أجواء (loops) — Ambiences", "src": "output/ambient_night.wav"}];
+let quizAnswer=null, quizRight=0, quizTotal=0, quizHard=false, quizStreak=0; const quizMisses={};
+function toggleQuizHard(){quizHard=!quizHard;document.getElementById('quizHardBtn').textContent=quizHard?'🔥 الوضع الصعب شغال (نفس الفئة)':'🔥 وضع صعب: بدائل من نفس الفئة فقط';}
+function startQuiz(){
+  const pool=[...QUIZ];
+  quizAnswer=pool[Math.floor(Math.random()*pool.length)];
+  const same=pool.filter(q=>q.cat===quizAnswer.cat&&q.name!==quizAnswer.name);
+  const rest=pool.filter(q=>q.cat!==quizAnswer.cat);
+  const shuffle=a=>a.sort(()=>Math.random()-0.5);
+  const opts=quizHard&&same.length>=3
+    ? shuffle([quizAnswer,...shuffle(same).slice(0,3)])
+    : shuffle([quizAnswer,...shuffle(same).slice(0,2),
+                      ...shuffle(rest).slice(0,1)]).slice(0,4);
+  const a=document.getElementById('quizAudio');
+  a.src=quizAnswer.src; a.play();
+  document.getElementById('quizVerdict').textContent='';
+  document.getElementById('quizOpts').innerHTML=opts.map(o=>
+    `<button style="margin:.25rem" onclick="answerQuiz('${o.name}')">${o.label}</button>`).join('');
+}
+function answerQuiz(name){
+  if(!quizAnswer) return;
+  quizTotal++;
+  const ok=name===quizAnswer.name;
+  if(ok){quizRight++;quizStreak++;}else{quizStreak=0;
+    quizMisses[quizAnswer.name]=(quizMisses[quizAnswer.name]||0)+1;}
+  document.getElementById('quizVerdict').textContent= ok
+    ? '✅ صح! '+quizAnswer.label
+    : '❌ كان: '+quizAnswer.label;
+  const worst=Object.entries(quizMisses).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('quizScore').textContent=
+    `النقاط: ${quizRight}/${quizTotal} · سلسلة صح: ${quizStreak}`+
+    (worst?` · أكثر صوت يلخبطك: ${worst[0]} ×${worst[1]}`:'');
+  quizAnswer=null;
+}
+</script>
+
+<script>
+let blind=false;
+function toggleBlind(){
+  blind=!blind; document.body.classList.toggle('blind',blind);
+  document.getElementById('blindBtn').textContent = blind
+    ? '👀 اكشف الأسماء' : '🙈 وضع أعمى: اخفِ الأسماء واخلط الترتيب';
+  if(blind){ document.querySelectorAll('h2').forEach(h=>{
+    let rows=[]; let n=h.nextElementSibling;
+    while(n && n.classList && n.classList.contains('row')){rows.push(n); n=n.nextElementSibling;}
+    rows.sort(()=>Math.random()-0.5).forEach(r=>h.after(r));
+  }); }
+}
+</script>
+<h2>🐉 مخلوقات وقتال — Creatures & Combat</h2>
+<div class="row"><span class="lbl">🐉 Dragon Roar — زئير تنين</span><audio controls preload="none" src="output/dragon_roar.wav"></audio></div>
+<div class="row"><span class="lbl">👹 Monster Growl — همهمة وحش</span><audio controls preload="none" src="output/monster_growl.wav"></audio></div>
+<div class="row"><span class="lbl">💥 Explosion — انفجار</span><audio controls preload="none" src="output/explosion.wav"></audio></div>
+<div class="row"><span class="lbl">🗡️ Sword Swing — ضربة سيف</span><audio controls preload="none" src="output/sword_swing.wav"></audio></div>
+<div class="row"><span class="lbl">🛡️ Shield Block — صدّ درع</span><audio controls preload="none" src="output/shield_block.wav"></audio></div>
+<div class="row"><span class="lbl">🏹 Arrow Shoot — إطلاق سهم</span><audio controls preload="none" src="output/arrow_shoot.wav"></audio></div>
+<div class="row"><span class="lbl">💥 Gunshot — طلقة</span><audio controls preload="none" src="output/gunshot.wav"></audio></div>
+<div class="row"><span class="lbl">💢 Critical Hit — ضربة حرجة</span><audio controls preload="none" src="output/critical_hit.wav"></audio></div>
+<div class="row"><span class="lbl">💨 Dash — اندفاع</span><audio controls preload="none" src="output/dash_whoosh.wav"></audio></div>
+<div class="row"><span class="lbl">👊 Hit — ضربة</span><audio controls preload="none" src="output/hit.wav"></audio></div>
+<div class="row"><span class="lbl">🤕 Player Hurt — إصابة اللاعب</span><audio controls preload="none" src="output/player_hurt.wav"></audio></div>
+<div class="row"><span class="lbl">💀 Enemy Death — موت عدو</span><audio controls preload="none" src="output/enemy_death.wav"></audio></div>
+<div class="row"><span class="lbl">☠️ Player Death — موت اللاعب</span><audio controls preload="none" src="output/player_death.wav"></audio></div>
+<div class="row"><span class="lbl">❤️‍🩹 Low Health — صحة حرجة (نبض قلب)</span><audio controls preload="none" src="output/low_health_warning.wav"></audio></div>
+<div class="row"><span class="lbl">🔫 Laser — ليزر</span><audio controls preload="none" src="output/laser.wav"></audio></div>
+<div class="row"><span class="lbl">⚔️ Parry — صدّ مثالي (أحدّ من الدرع)</span><audio controls preload="none" src="output/parry_clang.wav"></audio></div>
+<div class="row"><span class="lbl">⚡ Electric Zap — قوس كهربائي</span><audio controls preload="none" src="output/electric_zap.wav"></audio></div>
+<div class="row"><span class="lbl">📯 Boss Warning — تحذير زعيم (بوقان)</span><audio controls preload="none" src="output/boss_warning.wav"></audio></div>
+<h2>✨ سحر وعناصر — Magic & Elements</h2>
+<div class="row"><span class="lbl">🔥 Fire Cast — تعويذة نار</span><audio controls preload="none" src="output/fire_cast.wav"></audio></div>
+<div class="row"><span class="lbl">❄️ Ice Cast — تعويذة جليد</span><audio controls preload="none" src="output/ice_cast.wav"></audio></div>
+<div class="row"><span class="lbl">⚡ Lightning — صاعقة ورعد</span><audio controls preload="none" src="output/lightning_strike.wav"></audio></div>
+<div class="row"><span class="lbl">☠️ Poison Bubble — فقاعات سم</span><audio controls preload="none" src="output/poison_bubble.wav"></audio></div>
+<div class="row"><span class="lbl">🔮 Magic Shield — درع سحري</span><audio controls preload="none" src="output/magic_shield.wav"></audio></div>
+<div class="row"><span class="lbl">🌑 Dark Curse — لعنة مظلمة</span><audio controls preload="none" src="output/dark_curse.wav"></audio></div>
+<div class="row"><span class="lbl">✨ Magic Sparkle — بريق سحري</span><audio controls preload="none" src="output/magic_sparkle.wav"></audio></div>
+<div class="row"><span class="lbl">💚 Heal — علاج</span><audio controls preload="none" src="output/heal.wav"></audio></div>
+<div class="row"><span class="lbl">🌀 Teleport — انتقال</span><audio controls preload="none" src="output/teleport.wav"></audio></div>
+<h2>🌸 تعاويذ متزامنة مع VFX — VFX-Synced Spells</h2>
+<div class="row"><span class="lbl">🌸 Sakura Cast — تعويذة ساكورا (بتلات + كوتو)<br><small class="lbl">🎬 VFX sync: onset @0.30s (frame 18) petals gather / first plucks</small></span><audio controls preload="none" src="output/sakura_cast.wav"></audio></div>
+<div class="row"><span class="lbl">🌸💥 Sakura Burst — انفجار بتلات<br><small class="lbl">🎬 VFX sync: peak @0.00s (frame 0) flash frame: burst transient</small></span><audio controls preload="none" src="output/sakura_burst.wav"></audio></div>
+<div class="row"><span class="lbl">⏸️ Time Stop — إيقاف الزمن (تكات تتباطأ + تجميد)<br><small class="lbl">🎬 VFX sync: peak @1.00s (frame 60) freeze impact</small></span><audio controls preload="none" src="output/time_stop.wav"></audio></div>
+<div class="row"><span class="lbl">▶️ Time Resume — استئناف الزمن<br><small class="lbl">🎬 VFX sync: onset @0.80s (frame 48) snap: time restarts</small></span><audio controls preload="none" src="output/time_resume.wav"></audio></div>
+<div class="row"><span class="lbl">⏪ Time Rewind — إرجاع الزمن (معكوس)<br><small class="lbl">🎬 VFX sync: peak @1.10s (frame 66) rewind cut + tick</small></span><audio controls preload="none" src="output/time_rewind.wav"></audio></div>
+<div class="row"><span class="lbl">🔋 Spell Charge — شحن تعويذة (0.8s بالضبط)<br><small class="lbl">🎬 VFX sync: end @0.80s (frame 48) charge full -> release frame</small></span><audio controls preload="none" src="output/spell_charge.wav"></audio></div>
+<div class="row"><span class="lbl">💥 Spell Release — إطلاق التعويذة<br><small class="lbl">🎬 VFX sync: peak @0.00s (frame 0) release transient</small></span><audio controls preload="none" src="output/spell_release.wav"></audio></div>
+<div class="row"><span class="lbl">🐌 Time Slow Loop — إبطاء زمن (loop)<br><small class="lbl">🎬 VFX sync: onset @0.00s (frame 0) tick grid (every 0.5 s)</small></span><audio controls preload="none" loop src="output/time_slow_loop.wav"></audio></div>
+<h2>🖱️ واجهة وتقدم — UI & Progression</h2>
+<div class="row"><span class="lbl">🖱️ UI Click — نقرة</span><audio controls preload="none" src="output/click.wav"></audio></div>
+<div class="row"><span class="lbl">👆 UI Hover — تمرير</span><audio controls preload="none" src="output/ui_hover.wav"></audio></div>
+<div class="row"><span class="lbl">↩️ UI Back — رجوع</span><audio controls preload="none" src="output/ui_back.wav"></audio></div>
+<div class="row"><span class="lbl">📂 UI Open — فتح قائمة</span><audio controls preload="none" src="output/ui_open.wav"></audio></div>
+<div class="row"><span class="lbl">📁 UI Close — إغلاق قائمة</span><audio controls preload="none" src="output/ui_close.wav"></audio></div>
+<div class="row"><span class="lbl">🔔 Notification — تنبيه</span><audio controls preload="none" src="output/notification.wav"></audio></div>
+<div class="row"><span class="lbl">🪙 Coin — عملة</span><audio controls preload="none" src="output/coin.wav"></audio></div>
+<div class="row"><span class="lbl">🦘 Jump — قفز</span><audio controls preload="none" src="output/jump.wav"></audio></div>
+<div class="row"><span class="lbl">⬆️ Powerup — قوة</span><audio controls preload="none" src="output/powerup.wav"></audio></div>
+<div class="row"><span class="lbl">🎉 Level Up — ترقية مستوى</span><audio controls preload="none" src="output/level_up.wav"></audio></div>
+<div class="row"><span class="lbl">✅ Success — نجاح</span><audio controls preload="none" src="output/success.wav"></audio></div>
+<div class="row"><span class="lbl">🚫 Error — خطأ</span><audio controls preload="none" src="output/error.wav"></audio></div>
+<h2>🚪 تفاعل وحالة — Interaction & State</h2>
+<div class="row"><span class="lbl">🦶 Land — هبوط على الأرض</span><audio controls preload="none" src="output/land_thud.wav"></audio></div>
+<div class="row"><span class="lbl">🎒 Pickup — التقاط غرض</span><audio controls preload="none" src="output/pickup_item.wav"></audio></div>
+<div class="row"><span class="lbl">🧰 Chest Open — فتح صندوق</span><audio controls preload="none" src="output/chest_open.wav"></audio></div>
+<div class="row"><span class="lbl">🚪 Door Open — فتح باب</span><audio controls preload="none" src="output/door_open.wav"></audio></div>
+<div class="row"><span class="lbl">💾 Checkpoint — نقطة حفظ</span><audio controls preload="none" src="output/checkpoint.wav"></audio></div>
+<div class="row"><span class="lbl">🏆 Victory Fanfare — نصر</span><audio controls preload="none" src="output/victory_fanfare.wav"></audio></div>
+<div class="row"><span class="lbl">🪝 Grapple Hook — خطاف (zip + latch أخير)</span><audio controls preload="none" src="output/grapple_hook.wav"></audio></div>
+<div class="row"><span class="lbl">📦 Crate Break — كسر صندوق خشب</span><audio controls preload="none" src="output/crate_break.wav"></audio></div>
+<div class="row"><span class="lbl">🏊 Dive Splash — غوص في الماء</span><audio controls preload="none" src="output/dive_splash.wav"></audio></div>
+<div class="row"><span class="lbl">🌋 Earth Rumble — هدير أرض (تحذير)</span><audio controls preload="none" src="output/earth_rumble.wav"></audio></div>
+<div class="row"><span class="lbl">🕊️ Revive — إحياء (كورال صاعد)</span><audio controls preload="none" src="output/revive.wav"></audio></div>
+<h2>👣 خطوات — Footsteps</h2>
+<div class="row"><span class="lbl">🌿 Footstep Grass — خطوة عشب</span><audio controls preload="none" src="output/footstep_grass.wav"></audio></div>
+<div class="row"><span class="lbl">🏖️ Footstep Sand — خطوة رمل</span><audio controls preload="none" src="output/footstep_sand.wav"></audio></div>
+<div class="row"><span class="lbl">🪵 Footstep Wood — خطوة خشب</span><audio controls preload="none" src="output/footstep_wood.wav"></audio></div>
+<div class="row"><span class="lbl">⛄ Footstep Snow — خطوة ثلج</span><audio controls preload="none" src="output/footstep_snow.wav"></audio></div>
+<div class="row"><span class="lbl">💧 Footstep Water — خطوة ماء</span><audio controls preload="none" src="output/footstep_water.wav"></audio></div>
+<div class="row"><span class="lbl">🪨 Footstep Stone — خطوة حجر</span><audio controls preload="none" src="output/footstep_stone.wav"></audio></div>
+<h2>🌍 أجواء (loops) — Ambiences</h2>
+<div class="row"><span class="lbl">🌬️ Ambient Wind — رياح (loop)</span><audio controls preload="none" loop src="output/ambient_wind.wav"></audio></div>
+<div class="row"><span class="lbl">🌧️ Ambient Rain — مطر (loop)</span><audio controls preload="none" loop src="output/ambient_rain.wav"></audio></div>
+<div class="row"><span class="lbl">🌊 Ambient Ocean — بحر (loop)</span><audio controls preload="none" loop src="output/ambient_ocean.wav"></audio></div>
+<div class="row"><span class="lbl">🏕️ Ambient Campfire — نار مخيم (loop)</span><audio controls preload="none" loop src="output/ambient_campfire.wav"></audio></div>
+<div class="row"><span class="lbl">🕳️ Ambient Cave — كهف وقطرات (loop)</span><audio controls preload="none" loop src="output/ambient_cave.wav"></audio></div>
+<div class="row"><span class="lbl">🦗 Ambient Night — ليل وصراصير (loop)</span><audio controls preload="none" loop src="output/ambient_night.wav"></audio></div>
+<h2>🐾 أصوات مخلوقات — من examples/creature_vocals.py</h2>
+<p>كل مخلوق بصوته: فورمانت (حجم الحلق) + خشونة + عدد مقاطع. الذئب ناعم، الدب أغمق وأخشن، الخفاش أحدّ الكل. تعرف المخلوق بدون ما تقرأ اسمه؟</p>
+<div class="row"><span class="lbl">🐺 Wolf Howl — عواء ذئب</span><audio controls preload="none" src="output/wolf_howl.wav"></audio></div>
+<div class="row"><span class="lbl">🐻 Bear Growl — همهمة دب</span><audio controls preload="none" src="output/bear_growl.wav"></audio></div>
+<div class="row"><span class="lbl">🦁 Lion Roar — زئير أسد</span><audio controls preload="none" src="output/lion_roar.wav"></audio></div>
+<div class="row"><span class="lbl">🐗 Boar Grunts — نخير خنزير بري ×4</span><audio controls preload="none" src="output/boar_grunt.wav"></audio></div>
+<div class="row"><span class="lbl">🐦 Bird Chirps — زقزقة ×3</span><audio controls preload="none" src="output/bird_chirp.wav"></audio></div>
+<div class="row"><span class="lbl">🦉 Owl Hoots — نعيب بومة ×2</span><audio controls preload="none" src="output/owl_hoot.wav"></audio></div>
+<div class="row"><span class="lbl">🦇 Bat Screeches — صرخات خفاش ×4</span><audio controls preload="none" src="output/bat_screech.wav"></audio></div>
+<div class="row"><span class="lbl">🦅 Raptor Screech — صرخة جارح</span><audio controls preload="none" src="output/raptor_screech.wav"></audio></div>
+<div class="row"><span class="lbl">🐸 Frog Croaks — نقيق ضفدع ×3</span><audio controls preload="none" src="output/frog_croak.wav"></audio></div>
+<div class="row"><span class="lbl">🐱 Cat Meow — مواء قطة</span><audio controls preload="none" src="output/cat_meow.wav"></audio></div>
+<div class="row"><span class="lbl">👺 Goblin Cackle — قهقهة غوبلن ×5</span><audio controls preload="none" src="output/goblin_cackle.wav"></audio></div>
+<div class="row"><span class="lbl">🟢 Slime Bloop — فقاعة سلايم</span><audio controls preload="none" src="output/slime_bloop.wav"></audio></div>
+<h2>🗺️ ثيمات المناطق — من examples/biome_themes.py</h2>
+<p>نفس اللحن (leitmotif) في ستة أماكن: اسمع الغابة أولاً واحفظ اللحن، بعدين دوّر عليه في الثلج (بطيء مضاعف) والبركان (معكوس) والزعيم (معكوس ومضغوط وسريع). كلها loops.</p>
+<div class="row"><span class="lbl">🌲 Forest Theme — غابة (ليديان 96، اللحن الأساسي)</span><audio controls preload="none" loop src="output/theme_forest.wav"></audio></div>
+<div class="row"><span class="lbl">🏜️ Desert Theme — صحراء (فريجي دومينانت 100، مزخرف)</span><audio controls preload="none" loop src="output/theme_desert.wav"></audio></div>
+<div class="row"><span class="lbl">❄️ Snow Theme — ثلج (84، اللحن مضاعف البطء، صندوق موسيقى)</span><audio controls preload="none" loop src="output/theme_snow.wav"></audio></div>
+<div class="row"><span class="lbl">🌋 Volcano Theme — بركان (فريجي 120، اللحن معكوس)</span><audio controls preload="none" loop src="output/theme_volcano.wav"></audio></div>
+<div class="row"><span class="lbl">🌆 City Theme — مدينة (دوريان 112، إيقاع مزاح)</span><audio controls preload="none" loop src="output/theme_city.wav"></audio></div>
+<div class="row"><span class="lbl">👑 Boss Theme — زعيم (هارمونيك ماينر 160، معكوس ومضغوط)</span><audio controls preload="none" loop src="output/theme_boss.wav"></audio></div>
+<h2>🎵 موسيقى Adaptive — من examples/adaptive_music.py</h2>
+<p>نفس السرعة والمقام، طبقات تدخل حسب الشدة: استكشاف ← قتال ← زعيم. جرّب تشغّل الـ stems مع بعض — كلها نفس الطول بالضبط.</p>
+<div class="row"><span class="lbl">🎹 Menu Loop — موسيقى القائمة (96 BPM, هادئة)</span><audio controls preload="none" loop src="output/music_menu_loop.wav"></audio></div>
+<div class="row"><span class="lbl">🧭 Explore Loop — استكشاف (L0+L1)</span><audio controls preload="none" loop src="output/music_explore_loop.wav"></audio></div>
+<div class="row"><span class="lbl">⚔️ Combat Loop — قتال (L0+L1+L2+L3)</span><audio controls preload="none" loop src="output/music_combat_loop.wav"></audio></div>
+<div class="row"><span class="lbl">👑 Boss Loop — زعيم (كل الطبقات + L4)</span><audio controls preload="none" loop src="output/music_boss_loop.wav"></audio></div>
+<div class="row"><span class="lbl">🎚️ Stem L0 Pad — طبقة الأساس</span><audio controls preload="none" loop src="output/stem_l0_pad.wav"></audio></div>
+<div class="row"><span class="lbl">🎚️ Stem L1 Pulse — نبض</span><audio controls preload="none" loop src="output/stem_l1_pulse.wav"></audio></div>
+<div class="row"><span class="lbl">🎚️ Stem L2 Groove — إيقاع وباس</span><audio controls preload="none" loop src="output/stem_l2_groove.wav"></audio></div>
+<div class="row"><span class="lbl">🎚️ Stem L3 Lead — لحن رئيسي</span><audio controls preload="none" loop src="output/stem_l3_lead.wav"></audio></div>
+<div class="row"><span class="lbl">🎚️ Stem L4 Boss Peak — ذروة الزعيم</span><audio controls preload="none" loop src="output/stem_l4_boss_peak.wav"></audio></div>
+<div class="row"><span class="lbl">⚔️ Combat Stinger — بداية قتال</span><audio controls preload="none" src="output/stinger_combat.wav"></audio></div>
+<div class="row"><span class="lbl">🏆 Victory Stinger — نصر</span><audio controls preload="none" src="output/stinger_victory.wav"></audio></div>
+<div class="row"><span class="lbl">📯 Danger Stinger — خطر يقترب</span><audio controls preload="none" src="output/stinger_danger.wav"></audio></div>
+</body></html>
