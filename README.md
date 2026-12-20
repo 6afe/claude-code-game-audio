@@ -33,8 +33,8 @@ FM, Karplus-Strong, Schroeder reverb), procedural SFX synthesis,
 looping soundtrack composition with MIDI generation, adaptive music,
 Roblox audio systems, and mixing/mastering for games.
 
-> Status: v2.1.0, private testing. Not yet published to a public
-> marketplace — install from a local checkout (below).
+> Status: v2.2.0, public on GitHub (6afe/claude-code-game-audio).
+> Not yet runtime-proven in Roblox Studio by Phoenix — install from a local checkout (below) and audition before shipping.
 
 ## Install
 
@@ -223,6 +223,7 @@ and enforces ownership).
 
 ```bash
 node scripts/validate.mjs
+node scripts/selftest.mjs     # mutation self-test: validator must FAIL on broken contracts
 ```
 
 ## License

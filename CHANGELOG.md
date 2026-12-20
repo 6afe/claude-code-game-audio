@@ -4,6 +4,10 @@ Procedural cue synthesis, moving vocal resonances, quantized stem transitions an
 
 # Changelog
 
+## Unreleased
+
+- **New:** `scripts/selftest.mjs` — mutation self-test proving `validate.mjs` actually fails on version mismatch / missing skill description (with clean-tree positive control).
+
 ## 2.1.0 — 2026-12-18
 
 PhoenixSuite (Astra) audio integration. Generator RUN and
