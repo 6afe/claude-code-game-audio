@@ -1,7 +1,7 @@
 {
   "metadata": {
     "description": "Claude Code plugin for game audio and OST composition by 6afe.",
-    "version": "2.2.0"
+    "version": "2.3.0"
   },
   "name": "claude-code-game-audio",
   "owner": {
@@ -31,7 +31,7 @@
       "name": "game-audio",
       "repository": "https://github.com/6afe/claude-code-game-audio",
       "source": "./",
-      "version": "2.2.0"
+      "version": "2.3.0"
     }
   ]
 }

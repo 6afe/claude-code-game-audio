@@ -1,10 +1,18 @@
-## 2.2.0 · 2026-12-18
+## 2.3.0 · 2026-12-18
 
 Procedural cue synthesis, moving vocal resonances, quantized stem transitions and tests on decoded PCM. A spectral pass cannot certify the sound design. Report unheard assets explicitly. See CHANGES.md for verification and limits.
 
 # Changelog
 
-## Unreleased
+## 2.3.0 — 2026-12-22
+
+- **Fixed false gate failure:** docs claimed the shipped explosion
+  had ~3.8% power at 250-4000 Hz (below the >=10% fixture gate);
+  that was a band-index misread — decoded PCM measures 19.28%.
+- **New `examples/band_gate.py`:** recomputes band power from the
+  decoded WAV bytes (click/hit/explosion/roar gates + hygiene),
+  with a low-passed negative control that must fail. All pass.
+  Still **not auditioned**; spectral pass != sound-design pass.
 
 - **New:** `scripts/selftest.mjs` — mutation self-test proving `validate.mjs` actually fails on version mismatch / missing skill description (with clean-tree positive control).
 

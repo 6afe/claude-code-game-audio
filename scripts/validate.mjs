@@ -157,7 +157,7 @@ for (const rel of [
   "commands/adaptive.md",
   "examples/biome_themes.py",
   "examples/creature_vocals.py",
-  "examples/RobloxMixing.luau",
+  "examples/RobloxMixing.luau", "examples/band_gate.py",
   "skills/leitmotif-biome-themes/SKILL.md",
   "skills/creature-vocalizations/SKILL.md",
 ]) {

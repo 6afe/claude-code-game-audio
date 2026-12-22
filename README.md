@@ -1,10 +1,10 @@
-# game-audio v2.2.0
+# game-audio v2.3.0
 
 Procedural cue synthesis, moving vocal resonances, quantized stem transitions and tests on decoded PCM.
 
-Read skills/phoenix-soundlab/SKILL.md from this plugin first. Its 2.2.0 contract governs when older examples conflict. See CHANGES.md for the tested scope.
+Read skills/phoenix-soundlab/SKILL.md from this plugin first. Its 2.3.0 contract governs when older examples conflict. See CHANGES.md for the tested scope.
 
-## Execution contract · 2.2.0
+## Execution contract · 2.3.0
 
 1. Define source, energy, player action, attack time, length, pitch path and three frequency roles. Set a fresh seed and compose new envelopes. UI starts at 1 ms and decays in 84 ms. Combat adds a 1 ms crack over a 68 Hz body. Roar uses a 1.85 s contour with two moving formants. Redesign for the actual material, mass and distance.
 2. Run python examples/audition.py NEW_FOLDER with NumPy. It builds the 48 kHz masters and a 24 s adaptive demonstration. Re-run on the folder to check modified source WAVs. Use the same playhead for all stems. Schedule intensity changes on the next bar, 125 ms raised-cosine fades. Update the two-second grid when BPM changes.
@@ -33,7 +33,7 @@ FM, Karplus-Strong, Schroeder reverb), procedural SFX synthesis,
 looping soundtrack composition with MIDI generation, adaptive music,
 Roblox audio systems, and mixing/mastering for games.
 
-> Status: v2.2.0, public on GitHub (6afe/claude-code-game-audio).
+> Status: v2.3.0 (band_gate.py on decoded PCM; not auditioned), public on GitHub (6afe/claude-code-game-audio).
 > Not yet runtime-proven in Roblox Studio by Phoenix — install from a local checkout (below) and audition before shipping.
 
 ## Install

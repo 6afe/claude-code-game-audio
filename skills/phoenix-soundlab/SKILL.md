@@ -65,11 +65,15 @@ here: `python soundlab.py phoenix_audio --seed 37` produced
 `examples/phoenix_audio/` (roar/hit/click/explosion/magic +
 bed/pulse/motif/full WAVs + audio.json metrics). **Not
 auditioned** — no ear test, no Roblox/Studio playback, no
-loudness measurement of a representative scene. One proposed
-fixture gate in the reference does NOT pass on the shipped
-explosion: 250-4000 Hz power is ~3.8% (250-1000: 3.058% +
-1-4k: 0.788%) vs the proposed >=10% — rebalance mids before
-calling that cue phone-safe; do not silently lower the gate.
+loudness measurement of a representative scene. Correction (2.3.0): earlier docs claimed the shipped explosion
+failed the >=10% power at 250-4000 Hz fixture gate with ~3.8%.
+That was a band-index misread of audio.json (band_percent is
+[0-60, 60-250, 250-1000, 1k-4k, 4k-12k, 12k-24k], so 250-4000 Hz
+is 16.217 + 3.058 = 19.28%). `examples/band_gate.py --strict`
+recomputes band power from the decoded WAV bytes — click 84.37%
+at 1-4k, hit 22.70%, explosion 19.28%, roar 31.16% at 250-4000 —
+all pass, and a low-passed negative control correctly fails.
+Never hand-copy band numbers into a gate verdict again.
 
 ## Mandatory protocol
 1. **Cue sheet first.** Trigger, listener distance, priority,
@@ -121,8 +125,8 @@ calling that cue phone-safe; do not silently lower the gate.
 6. **Gates (reference §4).** Finite samples, no clipped PCM,
    |mean| <.001, one-shot endpoints within 1 LSB of zero; click
    >50% power at 1-4k, hit >15% at 250-4000, explosion/roar
-   >=10% at 250-4000 (fixture-specific; shipped explosion
-   currently fails this — see Honest status); loop wrap <.005
+   >=10% at 250-4000 (fixture-specific; run
+   `python3 examples/band_gate.py --strict` on decoded WAVs); loop wrap <.005
    and no tick in 16 repeats; stems equal length, no drift over
    16 repeats (recheck after transcoding); scene -20..-16 LUFS
    integrated over 60-120 s replay, true peak <=-1 dBTP
